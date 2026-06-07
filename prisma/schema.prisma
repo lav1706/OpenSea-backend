@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int     @id @default(autoincrement())
+  walletAddress String  @unique
+  username      String?
+  bio           String?
+  profileImage  String?
+
+  collections Collection[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Collection {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+
+  creatorId Int
+  creator   User @relation(fields: [creatorId], references: [id])
+
+  nfts NFT[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([creatorId, name])
+}
+
+model NFT {
+  id Int @id @default(autoincrement())
+
+  name        String
+  description String?
+
+  imageUrl String
+
+  tokenId String @unique
+
+  collectionId Int
+  collection   Collection @relation(fields: [collectionId], references: [id])
+
+  listing Listing?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Listing {
+  id Int @id @default(autoincrement())
+
+  price Decimal @db.Decimal(18, 8)
+
+  status ListingStatus @default(ACTIVE)
+
+  nftId Int @unique
+  nft   NFT @relation(fields: [nftId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ListingStatus {
+  ACTIVE
+  SOLD
+  CANCELLED
+}
